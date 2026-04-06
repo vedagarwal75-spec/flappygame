@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flappy Student</title>
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body{
+        background: linear-gradient(to bottom, #dff3ff, #ffffff);
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+        overflow:hidden;
+    }
+
+    .game-container{
+        position:relative;
+        width:400px;
+        max-width:95vw;
+    }
+
+    canvas{
+        width:100%;
+        height:auto;
+        border-radius:20px;
+        box-shadow:0 10px 30px rgba(0,0,0,0.15);
+        background: linear-gradient(to bottom, #b9e6ff, #ffffff);
+    }
+
+    .overlay{
+        position:absolute;
+        inset:0;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        background:rgba(0,0,0,0.45);
+        color:white;
+        border-radius:20px;
+        text-align:center;
+    }
+
+    button{
+        margin-top:20px;
+        padding:12px 24px;
+        border:none;
+        border-radius:30px;
+        font-size:18px;
+        cursor:pointer;
+    }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+    <div class="overlay" id="startScreen">
+        <h1>🎓 Flappy Student 📚</h1>
+        <p>Avoid the book walls!</p>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const startScreen = document.getElementById("startScreen");
+
+let student, books, score, highScore, frame, gameRunning, gameOver;
+
+function initGame(){
+    student = {
+        x: 80,
+        y: 250,
+        width: 40,
+        height: 40,
+        velocity: 0,
+        gravity: 0.5,
+        jump: -8
+    };
+
+    books = [];
+    score = 0;
+    frame = 0;
+    gameOver = false;
+    gameRunning = true;
+    highScore = localStorage.getItem("highScore") || 0;
+}
+
+function createBooks(){
+    const gap = 170;
+    const topHeight = Math.random() * 250 + 50;
+
+    books.push({
+        x: 400,
+        top: topHeight,
+        bottom: 600 - topHeight - gap,
+        width: 60,
+        counted:false
+    });
+}
+
+function drawStudent(){
+    ctx.fillStyle = "#f4c2a1";
+    ctx.beginPath();
+    ctx.arc(student.x+20, student.y+12, 10, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillRect(student.x+12, student.y+22, 16, 18);
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(student.x+8, student.y+2, 24, 4);
+}
+
+function drawBooks(){
+    books.forEach(book=>{
+        ctx.fillStyle="#8B4513";
+
+        for(let y=0;y<book.top;y+=30){
+            ctx.fillRect(book.x,y,book.width,25);
+        }
+
+        let startY = 600 - book.bottom;
+        for(let y=startY;y<600;y+=30){
+            ctx.fillRect(book.x,y,book.width,25);
+        }
+    });
+}
+
+function updateBooks(){
+    if(frame%100===0){
+        createBooks();
+    }
+
+    books.forEach(book=>{
+        book.x -= 2.5;
+
+        if(
+            student.x + student.width > book.x &&
+            student.x < book.x + book.width &&
+            (
+                student.y < book.top ||
+                student.y + student.height > 600 - book.bottom
+            )
+        ){
+            endGame();
+        }
+
+        if(!book.counted && book.x + book.width < student.x){
+            score++;
+            book.counted = true;
+        }
+    });
+
+    books = books.filter(book=>book.x + book.width > 0);
+}
+
+function drawScore(){
+    ctx.fillStyle="black";
+    ctx.font="28px Arial";
+    ctx.fillText("Score: " + score, 20, 40);
+    ctx.fillText("Best: " + highScore, 20, 75);
+}
+
+function endGame(){
+    gameOver = true;
+    gameRunning = false;
+
+    if(score > highScore){
+        localStorage.setItem("highScore", score);
+    }
+
+    startScreen.innerHTML = `
+        <h1>💀 Game Over</h1>
+        <p>Score: ${score}</p>
+        <button onclick="startGame()">Play Again</button>
+    `;
+    startScreen.style.display = "flex";
+}
+
+function gameLoop(){
+    if(!gameRunning) return;
+
+    ctx.clearRect(0,0,400,600);
+
+    student.velocity += student.gravity;
+    student.y += student.velocity;
+
+    if(student.y < 0) student.y = 0;
+    if(student.y + student.height > 600){
+        endGame();
+        return;
+    }
+
+    drawStudent();
+    updateBooks();
+    drawBooks();
+    drawScore();
+
+    frame++;
+    requestAnimationFrame(gameLoop);
+}
+
+function jump(){
+    if(gameRunning){
+        student.velocity = student.jump;
+    }
+}
+
+function startGame(){
+    startScreen.style.display="none";
+    initGame();
+    gameLoop();
+}
+
+document.addEventListener("keydown", jump);
+document.addEventListener("click", jump);
+document.addEventListener("touchstart", jump);
+</script>
+
+</body>
+</html>
