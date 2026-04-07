@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flappy Student</title>
+<title>Flappy Student - Sparsh Prahladka</title>
 <style>
     *{
         margin:0;
@@ -64,6 +64,18 @@
     <canvas id="gameCanvas" width="400" height="600"></canvas>
 
     <div class="overlay" id="startScreen">
+        <div style="
+            position:absolute;
+            top:20px;
+            width:100%;
+            text-align:center;
+            font-weight:bold;
+            letter-spacing:1px;
+        ">
+            <h3 style="margin:0; font-size:22px;">Sparsh Prahladka</h3>
+            <p style="margin:5px 0 0; font-size:15px;">Roll No. 264</p>
+        </div>
+
         <h1>🎓 Flappy Student 📚</h1>
         <p>Avoid the book walls!</p>
         <button onclick="startGame()">Start Game</button>
@@ -75,7 +87,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const startScreen = document.getElementById("startScreen");
 
-let student, books, score, highScore, frame, gameRunning, gameOver;
+let student, books, score, highScore, frame, gameRunning;
 
 function initGame(){
     student = {
@@ -91,7 +103,6 @@ function initGame(){
     books = [];
     score = 0;
     frame = 0;
-    gameOver = false;
     gameRunning = true;
     highScore = localStorage.getItem("highScore") || 0;
 }
@@ -173,7 +184,6 @@ function drawScore(){
 }
 
 function endGame(){
-    gameOver = true;
     gameRunning = false;
 
     if(score > highScore){
@@ -181,6 +191,10 @@ function endGame(){
     }
 
     startScreen.innerHTML = `
+        <div style="position:absolute; top:20px; width:100%; text-align:center;">
+            <h3 style="margin:0; font-size:22px;">Sparsh Prahladka</h3>
+            <p style="margin:5px 0 0; font-size:15px;">Roll No. 264</p>
+        </div>
         <h1>💀 Game Over</h1>
         <p>Score: ${score}</p>
         <button onclick="startGame()">Play Again</button>
